@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build & TypeScript outputs
+dist/
+out/
+*.map
+
+# Packaged VSIX artifacts
+*.vsix
+
+# Local backups & temporary files
+_백업_*/
+*.bak
+*.log
+.DS_Store
+Thumbs.db
+
+# VS Code test runner cache
+.vscode-test/
+
+# Secrets & Nightshift runtime
+.env
+.env.*
+.nightshift-lock
+*.db
+*.sqlite*
+.venv/

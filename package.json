@@ -1,0 +1,198 @@
+{
+  "name": "antigravity-live-token-hud",
+  "displayName": "Antigravity Live Token & Thought-Step HUD",
+  "description": "Real-time token usage, active context gauge, remaining model quota (%), and per-step (+Δ tokens) live stream HUD for Google Antigravity IDE and agy CLI.",
+  "version": "2.3.6",
+  "publisher": "mintcookiesodas",
+  "license": "MIT",
+  "icon": "media/hud-icon.png",
+  "galleryBanner": {
+    "color": "#0d1117",
+    "theme": "dark"
+  },
+  "keywords": [
+    "antigravity",
+    "gemini",
+    "claude",
+    "token",
+    "quota",
+    "hud",
+    "context-window",
+    "subagent",
+    "remote-ssh",
+    "telemetry",
+    "ai-coding"
+  ],
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mintcookiesodas/antigravity-live-token-hud.git"
+  },
+  "homepage": "https://github.com/Mintcookiesodas/antigravity-live-token-hud#readme",
+  "bugs": {
+    "url": "https://github.com/Mintcookiesodas/antigravity-live-token-hud/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "antigravity-token-hud",
+          "title": "Antigravity Token HUD",
+          "icon": "media/hud-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "antigravity-token-hud": [
+        {
+          "type": "webview",
+          "id": "antigravityHud.streamView",
+          "name": "Live Thought & Token Stream",
+          "icon": "media/hud-icon.svg",
+          "contextualTitle": "Antigravity Token HUD"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "antigravityHud.openStreamView",
+        "title": "Antigravity HUD: Open Live Thought & Token Stream"
+      },
+      {
+        "command": "antigravityHud.resetSessionTokens",
+        "title": "Antigravity HUD: Reset Cumulative Session Tokens"
+      },
+      {
+        "command": "antigravityHud.exportTelemetry",
+        "title": "Antigravity HUD: Export Session Telemetry (JSON / CSV)"
+      },
+      {
+        "command": "antigravityHud.generateCliStatusline",
+        "title": "Antigravity HUD: Generate agy CLI Statusline & Safe Hooks Script"
+      },
+      {
+        "command": "antigravityHud.refreshQuota",
+        "title": "Antigravity HUD: Refresh Local Model Quota Now"
+      },
+      {
+        "command": "antigravityHud.openDiagnosticsLog",
+        "title": "Antigravity HUD: Open Diagnostics Output Log"
+      }
+    ],
+    "configuration": {
+      "title": "Antigravity Live Token HUD",
+      "properties": {
+        "antigravityHud.tokenCalibrationFactor": {
+          "type": "number",
+          "default": 1.0,
+          "minimum": 0.1,
+          "maximum": 5.0,
+          "description": "Calibration multiplier applied to local js-tiktoken estimates to align with Gemini tokenizer variance."
+        },
+        "antigravityHud.systemPromptBaselineTokens": {
+          "type": "number",
+          "default": 4000,
+          "minimum": 0,
+          "maximum": 100000,
+          "description": "Estimated baseline system prompt & tool declaration overhead tokens when server-reported input_tokens are not yet available."
+        },
+        "antigravityHud.contextThresholdMode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "conservative",
+            "relaxed",
+            "manual"
+          ],
+          "default": "auto",
+          "enumDescriptions": [
+            "4-layer self-adapting thresholds based on model maxTokens, effort tier, observed compaction ceiling, and live context rot signals.",
+            "Conservative mode (0.80x auto thresholds) for earlier warnings.",
+            "Relaxed mode (1.20x auto thresholds) for larger context tolerance.",
+            "Manual mode using explicit contextWarningThresholdTokens and contextDangerThresholdTokens."
+          ],
+          "description": "Context health threshold calculation mode (auto self-adapting, conservative, relaxed, or manual fixed overrides)."
+        },
+        "antigravityHud.contextWarningThresholdTokens": {
+          "type": "number",
+          "default": 250000,
+          "minimum": 10000,
+          "description": "Manual active context token threshold for Warning state (used when contextThresholdMode is 'manual')."
+        },
+        "antigravityHud.contextDangerThresholdTokens": {
+          "type": "number",
+          "default": 380000,
+          "minimum": 20000,
+          "description": "Manual active context token threshold for Danger state (used when contextThresholdMode is 'manual')."
+        },
+        "antigravityHud.turnCountWarningThreshold": {
+          "type": "number",
+          "default": 30,
+          "minimum": 5,
+          "description": "Single-session turn count threshold to warn about context saturation (manual mode)."
+        },
+        "antigravityHud.quotaPollIntervalSeconds": {
+          "type": "number",
+          "default": 300,
+          "minimum": 15,
+          "maximum": 600,
+          "description": "Polling interval in seconds for agy CLI / local Antigravity quota checks (automatically paused when IDE window is unfocused)."
+        },
+        "antigravityHud.agyCliPath": {
+          "type": "string",
+          "scope": "machine-overridable",
+          "default": "",
+          "description": "Optional custom path to the agy CLI executable. Leave empty to auto-discover from PATH, ~/.local/bin/agy, or ~/.gemini/bin/agy."
+        },
+        "antigravityHud.lockToCurrentProject": {
+          "type": "boolean",
+          "default": false,
+          "description": "When enabled, filter live session tracking and project stats focus to conversations belonging to the currently open workspace."
+        },
+        "antigravityHud.enableSaturationNotifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a non-intrusive notification when active context or live rot signals cross warning/danger thresholds."
+        },
+        "antigravityHud.antigravityDataDir": {
+          "type": "string",
+          "scope": "machine-overridable",
+          "default": "",
+          "description": "Optional custom path to ~/.gemini/antigravity directory (supports ~/ expansion). Leave empty to auto-detect (ANTIGRAVITY_APP_DATA_DIR or ~/.gemini/antigravity)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "compile-tests": "node ./node_modules/typescript/bin/tsc -p tsconfig.json",
+    "test": "node ./node_modules/typescript/bin/tsc -p tsconfig.json && node --test out/test/telemetry.test.js",
+    "build": "node esbuild.mjs --production",
+    "build:core": "node esbuild.mjs --core-only",
+    "package": "node esbuild.mjs --production && node ./node_modules/@vscode/vsce/vsce package --no-dependencies -o antigravity-live-token-hud.vsix"
+  },
+  "dependencies": {
+    "js-tiktoken": "^1.0.15"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.26.0",
+    "esbuild": "^0.21.5",
+    "typescript": "^5.5.3"
+  }
+}
